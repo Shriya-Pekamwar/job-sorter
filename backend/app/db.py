@@ -1,7 +1,8 @@
 from collections.abc import Iterator
 from contextlib import contextmanager
+from datetime import datetime
 
-from sqlalchemy import Engine, create_engine
+from sqlalchemy import DateTime, Engine, create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.config import get_settings
@@ -9,6 +10,9 @@ from app.config import get_settings
 
 class Base(DeclarativeBase):
     """Declarative base class that every model inherits from."""
+
+    # Every `datetime` annotation becomes timestamptz (timezone-aware).
+    type_annotation_map = {datetime: DateTime(timezone=True)}
 
 
 def make_engine(url: str | None = None) -> Engine:
