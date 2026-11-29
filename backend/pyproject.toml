@@ -1,0 +1,33 @@
+[project]
+name = "job-inbox-sorter"
+version = "0.1.0"
+description = "Sorts job-search email into what needs you, what is still in play, and noise."
+requires-python = ">=3.12"
+dependencies = [
+    "alembic>=1.13",
+    "anthropic>=0.40",
+    "imap-tools>=1.7",
+    "psycopg[binary]>=3.2",
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+    "rich>=13.7",
+    "sqlalchemy>=2.0.30",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.2",
+    "ruff>=0.6",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["alembic"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

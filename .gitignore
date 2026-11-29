@@ -1,0 +1,15 @@
+#Secrets
+.env
+*.env
+!.env.example
+
+#Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+#Local output
+backend/evals/results/
+.DS_Store
