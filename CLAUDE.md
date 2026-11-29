@@ -13,8 +13,8 @@ It does NOT search for jobs, write resumes, or submit applications.
 ## Current milestone: 1 — core engine (local, terminal only)
 - [x] Scaffold: uv, Ruff, pytest, Docker Compose Postgres
 - [x] Config, database connection, models, Alembic migration
-- [ ] IMAP reader (read-only)
-- [ ] Rule classifier + tests
+- [x] IMAP reader (read-only)
+- [x] Rule classifier + tests
 - [ ] LLM classifier (Claude, tool-forced JSON, Pydantic validation, call logging) + tests
 - [ ] Matching emails to applications, status rules, ghosting + tests
 - [ ] Pipeline + scripts/scan_local.py
