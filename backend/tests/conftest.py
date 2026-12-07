@@ -1,3 +1,5 @@
+import os
+
 import pytest
 from sqlalchemy.orm import Session
 
@@ -6,15 +8,25 @@ from app.config import settings
 from app.db import Base, make_engine
 
 
-@pytest.fixture(scope="session")
-def engine():
-    """Engine for the jobs_test database with a fresh schema (skipped if Postgres is not running)."""
-    engine = make_engine(settings.test_database_url)
+def ensure_db_reachable(engine) -> None:
+    """Skip (default, for local runs) or fail (REQUIRE_DB=1, for CI) if the database is unreachable.
+
+    In CI a missing database must not turn every DB test into a silent skip and a green run.
+    """
     try:
         engine.connect().close()
-    except Exception:
+    except Exception as exc:
         engine.dispose()
+        if os.environ.get("REQUIRE_DB") == "1":
+            pytest.fail(f"REQUIRE_DB=1 but test Postgres is unreachable: {type(exc).__name__}")
         pytest.skip("test Postgres not available (docker compose up -d)")
+
+
+@pytest.fixture(scope="session")
+def engine():
+    """Engine for the jobs_test database with a fresh schema (see ensure_db_reachable)."""
+    engine = make_engine(settings.test_database_url)
+    ensure_db_reachable(engine)
     Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
     yield engine
