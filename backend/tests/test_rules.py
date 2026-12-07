@@ -207,6 +207,18 @@ def test_noise_sender():
     assert r is not None and r.group == Group.NOISE
 
 
+def test_generic_alerts_sender_outside_job_boards_is_undecided():
+    # A bank's alerts@ is not job noise: the rules stay out of it and Claude decides.
+    assert classify("Your credit card application", "Your card ships soon.", sender_email="alerts@bank.example") is None
+    assert classify("Saturday open day", "See you there.", sender_email="events@museum.example") is None
+
+
+@pytest.mark.parametrize("sender_email", ["alert@indeed.com", "alerts@ziprecruiter.com", "events@glassdoor.com"])
+def test_generic_alerts_sender_at_job_board_is_noise(sender_email):
+    r = classify("Data Analyst", "Top picks.", sender_email=sender_email, sender_name="")
+    assert r is not None and (r.group, r.signal) == (Group.NOISE, Signal.NONE)
+
+
 def test_noise_footer_phrase_only_when_nothing_else_matches():
     r = classify("Roles at Acme", "Some picks. You are receiving this job alert because you signed up.")
     assert r is not None and (r.group, r.rule) == (Group.NOISE, "noise_weak")

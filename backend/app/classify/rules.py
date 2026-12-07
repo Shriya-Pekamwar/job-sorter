@@ -18,7 +18,7 @@ Email content is untrusted data: this module only reads it, it never acts on it.
 import re
 from dataclasses import dataclass
 
-from app.classify.text import guess_company, guess_role, normalize_text
+from app.classify.text import guess_company, guess_role, is_ats_sender, normalize_text
 from app.enums import Group, Signal
 from app.sources.imap import RawEmail
 
@@ -122,8 +122,11 @@ NOISE_SUBJECT = _compile((
 ))  # fmt: skip
 
 NOISE_SENDER = re.compile(
-    r"^(?:job-?alerts?|jobalert|alerts?|newsletters?|digest|marketing|jobs-listings|recommendations?|events?)\b",
+    r"^(?:job-?alerts?|jobalert|newsletters?|digest|marketing|jobs-listings|recommendations?)\b",
 )
+# Banks, airlines and shops also send from alerts@ and events@, so these prefixes alone mean noise
+# only from a job board or ATS. Elsewhere the subject rules or Claude decide.
+GENERIC_NOISE_SENDER = re.compile(r"^(?:alerts?|events?)\b")
 ASSESSMENT_SENDER_DOMAINS = ("hackerrank.com", "codility.com", "codesignal.com", "testgorilla.com", "vervoe.com")
 ASSESSMENT_SUBJECT = re.compile(r"assessment|challenge|test|invit|exercise")
 
@@ -162,7 +165,10 @@ def classify_rules(email: RawEmail) -> RuleResult | None:
     if REJECTION.search(firm):
         return _result(email, Group.UPDATE, Signal.REJECTED, "rejection")
 
-    if NOISE_SUBJECT.search(subject) or NOISE_SENDER.match(sender_local):
+    noise_sender = NOISE_SENDER.match(sender_local) or (
+        GENERIC_NOISE_SENDER.match(sender_local) and is_ats_sender(email.sender_email)
+    )
+    if NOISE_SUBJECT.search(subject) or noise_sender:
         return _result(email, Group.NOISE, Signal.NONE, "noise_strong")
 
     if OFFER.search(firm):
