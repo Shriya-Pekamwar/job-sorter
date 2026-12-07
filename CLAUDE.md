@@ -18,8 +18,8 @@ It does NOT search for jobs, write resumes, or submit applications.
 - [x] LLM classifier (Claude, tool-forced JSON, Pydantic validation, call logging) + tests
 - [x] Matching emails to applications, status rules, ghosting + tests
 - [x] Pipeline + scripts/scan_local.py
-- [ ] Eval suite (evals/run_evals.py)
-- [ ] GitHub Actions CI
+- [x] Eval suite (evals/run_evals.py)
+- [x] GitHub Actions CI
 
 ## Email groups (app/enums.py: Group)
 needs_you (interview, assessment, offer) · update (confirmation, rejection, status note) ·
